@@ -4,6 +4,34 @@ An evaluation project by **Getamesay Zegeye** that separates evidence retrieval 
 
 The development workflow moved from lexical retrieval to MiniLM semantic search, reciprocal-rank fusion, cross-encoder reranking, and a fixed short-fragment filter. A pinned runner reproduced every saved development top-three ranking and fusion pool before its first evaluation on a different research PDF.
 
+## System Architecture
+
+```mermaid
+flowchart TD
+  N1["Reviewed PDF cases"]
+  N2["Development retrieval experiments"]
+  N3["Frozen retrieval pipeline"]
+  N4["Held-out rankings"]
+  N5["Retrieval metrics"]
+  N6["Frozen evidence context"]
+  N7["Gemini answer generation"]
+  N8["Human answer review"]
+  N9["Synthetic baseline and candidate"]
+  N10["Offline evaluator"]
+  N11["Required CI regression gate"]
+  N1 --> N2
+  N2 --> N3
+  N3 --> N4
+  N4 --> N5
+  N4 --> N6
+  N6 --> N7
+  N7 --> N8
+  N9 --> N10
+  N10 --> N11
+```
+
+The real-model evaluation and synthetic CI check use separate evidence. The CI gate runs without live model inference.
+
 ## Recorded results
 
 | Measure | Development: Transformer paper | Held-out: AI Agents vs. Agentic AI paper |
