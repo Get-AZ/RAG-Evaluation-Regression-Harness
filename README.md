@@ -6,25 +6,7 @@ The development workflow moved from lexical retrieval to MiniLM semantic search,
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-  N1["`**Prepare human-reviewed PDF questions and**
-evidence The dataset records reference answers, supporting passages, and missing-information judgments.`"]
-  N2["`**Tune retrieval on development documents**
-The project freezes the retrieval configuration and checks that it reproduces the development rankings.`"]
-  N3["`**Rank passages on separate held-out documents**
-The evaluator uses labeled evidence to compute retrieval metrics at k = 3.`"]
-  N4["`**Generate and review answers with fixed evidence**
-Gemini answers from the retrieved passages. Human reviewers assess grounding, completeness, answer behavior, and citations.`"]
-  N5["`**Load synthetic cases and a frozen baseline**
-The offline CI job compares candidate retrieval metrics against the baseline.`"]
-  N6["`**Enforce the regression gate**
-The required check fails when a gated metric drops beyond its allowed tolerance.`"]
-  N1 --> N2
-  N2 --> N3
-  N3 --> N4
-  N5 --> N6
-```
+![RAG Evaluation Regression Harness system architecture](docs/readme-system-architecture.svg)
 
 Document separation keeps held-out evidence outside retrieval tuning. Retrieval metrics use answerable cases and labeled evidence at k=3. Reviewers assess Gemini answers against the exact retrieved passages and reference judgments. The required CI gate exercises regression detection with synthetic data and does not call Gemini.
 
