@@ -8,26 +8,22 @@ The development workflow moved from lexical retrieval to MiniLM semantic search,
 
 ```mermaid
 flowchart TD
-  N1["Human-reviewed PDF questions and evidence labels"]
-  N2["Tune retrieval on development documents"]
-  N3["Freeze the retrieval configuration and replay development rankings"]
-  N4["Rank passages from separate held-out documents"]
-  N5["Compute evidence recall, reciprocal rank, and nDCG at three"]
-  N6["Freeze the retrieved passages for answer generation"]
-  N7["Generate answers with Gemini"]
-  N8["Review grounding, completeness, behavior, and citations"]
-  N9["Load synthetic cases and a frozen baseline"]
-  N10["Compare candidate retrieval metrics offline"]
-  N11["Pass or fail the required CI regression check"]
+  N1["`**Prepare human-reviewed PDF questions and**
+evidence The dataset records reference answers, supporting passages, and missing-information judgments.`"]
+  N2["`**Tune retrieval on development documents**
+The project freezes the retrieval configuration and checks that it reproduces the development rankings.`"]
+  N3["`**Rank passages on separate held-out documents**
+The evaluator uses labeled evidence to compute retrieval metrics at k = 3.`"]
+  N4["`**Generate and review answers with fixed evidence**
+Gemini answers from the retrieved passages. Human reviewers assess grounding, completeness, answer behavior, and citations.`"]
+  N5["`**Load synthetic cases and a frozen baseline**
+The offline CI job compares candidate retrieval metrics against the baseline.`"]
+  N6["`**Enforce the regression gate**
+The required check fails when a gated metric drops beyond its allowed tolerance.`"]
   N1 --> N2
   N2 --> N3
   N3 --> N4
-  N4 --> N5
-  N4 --> N6
-  N6 --> N7
-  N7 --> N8
-  N9 --> N10
-  N10 --> N11
+  N5 --> N6
 ```
 
 Document separation keeps held-out evidence outside retrieval tuning. Retrieval metrics use answerable cases and labeled evidence at k=3. Reviewers assess Gemini answers against the exact retrieved passages and reference judgments. The required CI gate exercises regression detection with synthetic data and does not call Gemini.
