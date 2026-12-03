@@ -8,17 +8,17 @@ The development workflow moved from lexical retrieval to MiniLM semantic search,
 
 ```mermaid
 flowchart TD
-  N1["Reviewed PDF cases"]
-  N2["Development retrieval experiments"]
-  N3["Frozen retrieval pipeline"]
-  N4["Held-out rankings"]
-  N5["Retrieval metrics"]
-  N6["Frozen evidence context"]
-  N7["Gemini answer generation"]
-  N8["Human answer review"]
-  N9["Synthetic baseline and candidate"]
-  N10["Offline evaluator"]
-  N11["Required CI regression gate"]
+  N1["Human-reviewed PDF questions and evidence labels"]
+  N2["Tune retrieval on development documents"]
+  N3["Freeze the retrieval configuration and replay development rankings"]
+  N4["Rank passages from separate held-out documents"]
+  N5["Compute evidence recall, reciprocal rank, and nDCG at three"]
+  N6["Freeze the retrieved passages for answer generation"]
+  N7["Generate answers with Gemini"]
+  N8["Review grounding, completeness, behavior, and citations"]
+  N9["Load synthetic cases and a frozen baseline"]
+  N10["Compare candidate retrieval metrics offline"]
+  N11["Pass or fail the required CI regression check"]
   N1 --> N2
   N2 --> N3
   N3 --> N4
@@ -30,7 +30,7 @@ flowchart TD
   N10 --> N11
 ```
 
-The real-model evaluation and synthetic CI check use separate evidence. The CI gate runs without live model inference.
+Document separation keeps held-out evidence outside retrieval tuning. Retrieval metrics use answerable cases and labeled evidence at k=3. Reviewers assess Gemini answers against the exact retrieved passages and reference judgments. The required CI gate exercises regression detection with synthetic data and does not call Gemini.
 
 ## Recorded results
 
